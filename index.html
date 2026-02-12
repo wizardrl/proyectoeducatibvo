@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumo Responsable: Números Enteros</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        section {
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #4CAF50;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .progress-panel {
+            background-color: #e8f5e8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #ffeb3b;
+            color: #333;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .exercise {
+            margin-bottom: 20px;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .correct { color: green; }
+        .incorrect { color: red; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Consumo Responsable: Números Enteros</h1>
+        <p>Aprende sobre ingresos y egresos con números enteros</p>
+    </header>
+    
+    <div class="container">
+        <!-- Panel de Progreso -->
+        <section class="progress-panel">
+            <h2>Tu Progreso</h2>
+            <p>Puntos: <span id="points">0</span></p>
+            <p>Nivel: <span id="level">1</span></p>
+            <p>Ejercicios completados: <span id="completed">0</span>/5</p>
+            <div id="badges"></div>
+        </section>
+        
+        <!-- Explicación Teórica -->
+        <section id="theory">
+            <h2>Explicación Teórica</h2>
+            <p>Los números enteros incluyen positivos (como +100 para ingresos), negativos (como -50 para egresos) y cero. En consumo responsable, los ingresos son positivos y los egresos son negativos. El balance total se calcula sumando estos valores.</p>
+            <p>Ejemplo: Si ganas +200 y gastas -150, tu balance es +50 (200 + (-150) = 50).</p>
+            <p>Recuerda: Un balance positivo significa ahorro; negativo, deuda.</p>
+        </section>
+        
+        <!-- Simulador de Presupuesto -->
+        <section id="simulator">
+            <h2>Simulador de Presupuesto</h2>
+            <p>Ingresa tus ingresos (positivos) y egresos (positivos, se restarán automáticamente) para calcular el balance.</p>
+            <label>Ingreso 1: <input type="number" id="income1" placeholder="Ej: 200"></label><br>
+            <label>Ingreso 2: <input type="number" id="income2" placeholder="Ej: 100"></label><br>
+            <label>Egreso 1: <input type="number" id="expense1" placeholder="Ej: 50"></label><br>
+            <label>Egreso 2: <input type="number" id="expense2" placeholder="Ej: 30"></label><br>
+            <button onclick="calculateBalance()">Calcular Balance</button>
+            <p id="balanceResult"></p>
+        </section>
+        
+        <!-- Ejercicios Interactivos -->
+        <section id="exercises">
+            <h2>Ejercicios Interactivos</h2>
+            <div id="exerciseContainer"></div>
+        </section>
+    </div>
+
+    <script>
+        let points = 0;
+        let level = 1;
+        let completed = 0;
+        const badges = [];
+        let exercises = [];
+
+        // Generar ejercicios aleatorios
+        function generateExercises() {
+            const problems = [
+                { question: "Si tienes +300 de ingreso y -200 de egreso, ¿cuál es el balance?", answer: 100 },
+                { question: "Ingreso +150, egreso -250. Balance:", answer: -100 },
+                { question: "Ingreso +500, egreso -300. Balance:", answer: 200 },
+                { question: "Ingreso +0, egreso -100. Balance:", answer: -100 },
+                { question: "Ingreso +400, egreso -400. Balance:", answer: 0 },
+                { question: "Ingreso +250, egreso -150. Balance:", answer: 100 },
+                { question: "Ingreso +100, egreso -200. Balance:", answer: -100 },
+                { question: "Ingreso +600, egreso -400. Balance:", answer: 200 },
+                { question: "Ingreso +50, egreso -50. Balance:", answer: 0 },
+                { question: "Ingreso +350, egreso -450. Balance:", answer: -100 }
+            ];
+            // Seleccionar 5 aleatorios sin repetición
+            const selected = [];
+            while (selected.length < 5) {
+                const randomIndex = Math.floor(Math.random() * problems.length);
+                if (!selected.includes(randomIndex)) {
+                    selected.push(randomIndex);
+                }
+            }
+            exercises = selected.map(index => problems[index]);
+            renderExercises();
+        }
+
+        function renderExercises() {
+            const container = document.getElementById('exerciseContainer');
+            container.innerHTML = '';
+            exercises.forEach((ex, index) => {
+                const div = document.createElement('div');
+                div.className = 'exercise';
+                div.innerHTML = `
+                    <p>${index + 1}. ${ex.question}</p>
+                    <input type="number" id="q${index + 1}" placeholder="Tu respuesta">
+                    <button onclick="checkAnswer(${index + 1}, ${ex.answer})">Verificar</button>
+                    <div id="feedback${index + 1}" class="feedback"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateProgress() {
+            document.getElementById('points').textContent = points;
+            document.getElementById('level').textContent = level;
+            document.getElementById('completed').textContent = completed;
+            if (completed >= 5 && !badges.includes('Ahorrista')) {
+                badges.push('Ahorrista');
+                document.getElementById('badges').innerHTML += '<span class="badge">Ahorrista</span>';
+            }
+        }
+
+        function calculateBalance() {
+            const i1 = parseInt(document.getElementById('income1').value) || 0;
+            const i2 = parseInt(document.getElementById('income2').value) || 0;
+            const e1 = parseInt(document.getElementById('expense1').value) || 0;
+            const e2 = parseInt(document.getElementById('expense2').value) || 0;
+            const balance = (i1 + i2) - (e1 + e2);
+            document.getElementById('balanceResult').textContent = `Balance total: ${balance}`;
+        }
+
+        function checkAnswer(question, correct) {
+            const answer = parseInt(document.getElementById(`q${question}`).value);
+            const feedback = document.getElementById(`feedback${question}`);
+            if (answer === correct) {
+                feedback.textContent = '¡Correcto! +10 puntos';
+                feedback.className = 'feedback correct';
+                points += 10;
+                completed++;
+                if (points >= 50) level = 2;
+                updateProgress();
+            } else {
+                feedback.textContent = `Incorrecto. La respuesta correcta es ${correct}.`;
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        // Inicializar ejercicios al cargar la página
+        window.onload = generateExercises;
+    </script>
+</body>
+</html>
